@@ -94,6 +94,26 @@ def init_db():
             time TIMESTAMP DEFAULT (datetime('now', 'localtime'))
         )
     """)
+    
+    # Ensure 'status' column exists in sensors table
+    try:
+        cursor.execute("PRAGMA table_info(sensors)")
+        columns = [row[1] for row in cursor.fetchall()]
+        if 'status' not in columns:
+            cursor.execute("ALTER TABLE sensors ADD COLUMN status INTEGER DEFAULT NULL")
+    except Exception as e:
+        print(f"Error checking/adding status column: {e}")
+
+    # Create settings table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS settings (
+            key TEXT PRIMARY KEY,
+            value TEXT
+        )
+    """)
+    # Insert default settings if not exists
+    cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('rule_toggle', '0')")
+
     # Trigger to automatically update time on update using local time
     cursor.execute("""
         CREATE TRIGGER IF NOT EXISTS update_sensors_time 
@@ -158,7 +178,20 @@ def add_data():
     try:
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO sensors (temperature, humidity) VALUES (?, ?)", (temp, hum))
+        
+        # Get toggle state
+        cursor.execute("SELECT value FROM settings WHERE key='rule_toggle'")
+        row = cursor.fetchone()
+        rule_toggle = int(row[0]) if row else 0
+        
+        status = None
+        if rule_toggle == 1:
+            if 10.0 <= temp <= 40.0 and 20.0 <= hum <= 50.0:
+                status = 1
+            else:
+                status = 0
+                
+        cursor.execute("INSERT INTO sensors (temperature, humidity, status) VALUES (?, ?, ?)", (temp, hum, status))
         conn.commit()
         last_id = cursor.lastrowid
         conn.close()
@@ -174,7 +207,8 @@ def add_data():
                 'temperature': temp,
                 'humidity': hum,
                 'time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-                'health_status': health_status
+                'health_status': health_status,
+                'health_rule_status': status
             }
         })
     except Exception as e:
@@ -191,7 +225,7 @@ def get_data():
         # Query latest 50, then sort ascending for graphing timeline compatibility
         cursor.execute("""
             SELECT * FROM (
-                SELECT id, temperature, humidity, time FROM sensors ORDER BY id DESC LIMIT 50
+                SELECT id, temperature, humidity, status, time FROM sensors ORDER BY id DESC LIMIT 50
             ) ORDER BY id ASC
         """)
         rows = cursor.fetchall()
@@ -209,12 +243,56 @@ def get_data():
                 'temperature': t,
                 'humidity': h,
                 'time': row['time'],
-                'health_status': health_status
+                'health_status': health_status,
+                'health_rule_status': row['status']
             })
             
         return jsonify(data)
     except Exception as e:
         return jsonify({'status': 'error', 'message': f'Database operation failed: {str(e)}'}), 500
+
+@app.route('/api/settings', methods=['GET', 'POST'])
+def settings():
+    if request.method == 'GET':
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            cursor = conn.cursor()
+            cursor.execute("SELECT value FROM settings WHERE key='rule_toggle'")
+            row = cursor.fetchone()
+            conn.close()
+            
+            rule_toggle = int(row[0]) if row else 0
+            return jsonify({'status': 'success', 'rule_toggle': rule_toggle})
+        except Exception as e:
+            return jsonify({'status': 'error', 'message': f'Failed to get settings: {str(e)}'}), 500
+            
+    elif request.method == 'POST':
+        rule_toggle = None
+        if request.is_json:
+            data = request.get_json()
+            rule_toggle = data.get('rule_toggle')
+        else:
+            rule_toggle = request.values.get('rule_toggle') or request.args.get('rule_toggle')
+            
+        if rule_toggle is None:
+            return jsonify({'status': 'error', 'message': 'Missing parameter: rule_toggle.'}), 400
+            
+        try:
+            rule_toggle_val = int(rule_toggle)
+            if rule_toggle_val not in (0, 1):
+                raise ValueError()
+        except ValueError:
+            return jsonify({'status': 'error', 'message': 'Invalid value for rule_toggle. Must be 0 or 1.'}), 400
+            
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            cursor = conn.cursor()
+            cursor.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('rule_toggle', ?)", (str(rule_toggle_val),))
+            conn.commit()
+            conn.close()
+            return jsonify({'status': 'success', 'rule_toggle': rule_toggle_val})
+        except Exception as e:
+            return jsonify({'status': 'error', 'message': f'Failed to update settings: {str(e)}'}), 500
 
 if __name__ == '__main__':
     print("AIoT Server running on http://127.0.0.1:5000")

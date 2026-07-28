@@ -520,16 +520,16 @@
 
     <header>
         <div class="header-logo">
-            <h1>AIoT Temperature & Humidity Monitor</h1>
-            <span>Phase 3 (AI/ML)</span>
+            <h1>AIoT 溫濕度智慧監控平台</h1>
+            <span>階段 3 (AI/ML)</span>
         </div>
         <div class="system-status">
             <span class="status-dot" id="status-indicator"></span>
-            <span id="status-text">System Live</span>
+            <span id="status-text">系統運作中</span>
         </div>
         <nav>
-            <button class="nav-btn active" onclick="switchView('dashboard')">📈 Dashboard</button>
-            <button class="nav-btn" onclick="switchView('logs')">📋 Data Logs</button>
+            <button class="nav-btn active" onclick="switchView('dashboard')">📈 儀表板</button>
+            <button class="nav-btn" onclick="switchView('logs')">📋 數據日誌</button>
         </nav>
     </header>
 
@@ -540,12 +540,12 @@
                 <!-- Left Sidebar: Controller -->
                 <div class="dashboard-sidebar">
                     <div class="widget-card controller-panel" style="margin-bottom: 0;">
-                        <h2 style="font-weight: 700; margin-bottom: 1.5rem; font-size: 1.3rem;">Sensor Controller</h2>
+                        <h2 style="font-weight: 700; margin-bottom: 1.5rem; font-size: 1.3rem;">感測器控制器</h2>
                         
                         <div class="simulator-toggle-card" style="margin-bottom: 1.5rem; padding: 0.85rem;">
                             <div>
-                                <h4 style="font-weight: 600; font-size: 0.9rem;">Auto Simulator</h4>
-                                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Logs data every 5 seconds.</p>
+                                <h4 style="font-weight: 600; font-size: 0.9rem;">自動模擬器</h4>
+                                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">每 5 秒自動記錄一次數據。</p>
                             </div>
                             <label class="switch" style="transform: scale(0.9);">
                                 <input type="checkbox" id="simulator-toggle" onchange="toggleSimulator(this.checked)">
@@ -553,9 +553,20 @@
                             </label>
                         </div>
 
+                        <div class="simulator-toggle-card" style="margin-bottom: 1.5rem; padding: 0.85rem;">
+                            <div>
+                                <h4 style="font-weight: 600; font-size: 0.9rem;">健康狀態規則</h4>
+                                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">開啟：溫度 10-40°C 且濕度 20-50%</p>
+                            </div>
+                            <label class="switch" style="transform: scale(0.9);">
+                                <input type="checkbox" id="rule-toggle" onchange="toggleRule(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
                         <form id="manual-data-form" onsubmit="submitManualData(event)">
                             <div class="form-group" style="margin-bottom: 1.25rem;">
-                                <label for="input-temp" style="font-size: 0.85rem; margin-bottom: 0.5rem; display: block;">Set Temperature (°C)</label>
+                                <label for="input-temp" style="font-size: 0.85rem; margin-bottom: 0.5rem; display: block;">設定溫度 (°C)</label>
                                 <div class="input-slider-wrapper">
                                     <input type="range" id="input-temp" min="-10" max="50" step="0.1" value="25.0" oninput="updateSliderLabel('temp', this.value)" style="flex: 1;">
                                     <span class="slider-value" id="label-temp" style="font-size: 0.95rem; min-width: 65px;">25.0 °C</span>
@@ -563,15 +574,15 @@
                             </div>
 
                             <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label for="input-hum" style="font-size: 0.85rem; margin-bottom: 0.5rem; display: block;">Set Humidity (%)</label>
+                                <label for="input-hum" style="font-size: 0.85rem; margin-bottom: 0.5rem; display: block;">設定濕度 (%)</label>
                                 <div class="input-slider-wrapper">
                                     <input type="range" id="input-hum" min="0" max="100" step="0.5" value="60.0" oninput="updateSliderLabel('hum', this.value)" style="flex: 1;">
                                     <span class="slider-value" id="label-hum" style="font-size: 0.95rem; min-width: 65px;">60.0 %</span>
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn" style="padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-bottom: 0.75rem;">Log Sensor Data</button>
-                            <button type="button" class="btn btn-secondary" onclick="generateRandomSample()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-top: 0; display: block; width: 100%;">Inject Random Sample</button>
+                            <button type="submit" class="btn" style="padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-bottom: 0.75rem;">記錄感測器數據</button>
+                            <button type="button" class="btn btn-secondary" onclick="generateRandomSample()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-top: 0; display: block; width: 100%;">插入隨機樣本</button>
                         </form>
                     </div>
                 </div>
@@ -582,7 +593,7 @@
                         <!-- Temperature Widget -->
                         <div class="widget-card" style="padding: 1.25rem;">
                             <div class="card-header">
-                                <span class="card-title" style="font-size: 0.85rem;">Temperature</span>
+                                <span class="card-title" style="font-size: 0.85rem;">目前溫度</span>
                                 <span class="card-icon">🌡️</span>
                             </div>
                             <div class="metric-value" style="font-size: 2.2rem; margin: 0.5rem 0;">
@@ -590,14 +601,14 @@
                                 <span class="metric-unit" style="font-size: 1.1rem;">°C</span>
                             </div>
                             <div class="metric-trend" style="font-size: 0.75rem;">
-                                <span>Latest environmental reading</span>
+                                <span>最新環境溫度讀數</span>
                             </div>
                         </div>
 
                         <!-- Humidity Widget -->
                         <div class="widget-card" style="padding: 1.25rem;">
                             <div class="card-header">
-                                <span class="card-title" style="font-size: 0.85rem;">Humidity</span>
+                                <span class="card-title" style="font-size: 0.85rem;">目前濕度</span>
                                 <span class="card-icon">💧</span>
                             </div>
                             <div class="metric-value" style="font-size: 2.2rem; margin: 0.5rem 0;">
@@ -605,21 +616,35 @@
                                 <span class="metric-unit" style="font-size: 1.1rem;">%</span>
                             </div>
                             <div class="metric-trend" style="font-size: 0.75rem;">
-                                <span>Relative moisture percentage</span>
+                                <span>相對空氣濕度百分比</span>
                             </div>
                         </div>
 
                         <!-- Health Forecast Widget -->
                         <div class="widget-card" style="padding: 1.25rem;">
                             <div class="card-header">
-                                <span class="card-title" style="font-size: 0.85rem;">AI Health Forecast</span>
+                                <span class="card-title" style="font-size: 0.85rem;">AI 健康預測</span>
                                 <span class="card-icon">🤖</span>
                             </div>
                             <div class="metric-value" style="font-size: 1.5rem; height: 3.3rem; margin: 0.5rem 0; display: flex; align-items: center;">
-                                <span id="current-health">Fetching...</span>
+                                <span id="current-health">讀取中...</span>
                             </div>
                             <div class="metric-trend" style="font-size: 0.75rem;">
-                                <span>Predicted via KNN Classifier</span>
+                                <span>透過 KNN 分類器預測</span>
+                            </div>
+                        </div>
+
+                        <!-- Rule Health Status Widget -->
+                        <div class="widget-card" style="padding: 1.25rem;">
+                            <div class="card-header">
+                                <span class="card-title" style="font-size: 0.85rem;">規則健康狀態</span>
+                                <span class="card-icon">📋</span>
+                            </div>
+                            <div class="metric-value" style="font-size: 1.5rem; height: 3.3rem; margin: 0.5rem 0; display: flex; align-items: center;">
+                                <span id="current-rule-status">已停用</span>
+                            </div>
+                            <div class="metric-trend" style="font-size: 0.75rem;">
+                                <span>基於設定條件的規則評估 (1 / 0)</span>
                             </div>
                         </div>
                     </div>
@@ -632,21 +657,22 @@
 
         <!-- VIEW: LOGS -->
         <section id="view-logs" class="app-view">
-            <h2 style="font-weight: 700; margin-bottom: 1.5rem;">Environmental Data Logs</h2>
+            <h2 style="font-weight: 700; margin-bottom: 1.5rem;">歷史環境數據日誌</h2>
             <div class="table-wrapper">
                 <table>
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Time</th>
-                            <th>Temperature (°C)</th>
-                            <th>Humidity (%)</th>
-                            <th>Health Forecast</th>
+                            <th>時間</th>
+                            <th>溫度 (°C)</th>
+                            <th>濕度 (%)</th>
+                            <th>AI 健康預測</th>
+                            <th>規則狀態</th>
                         </tr>
                     </thead>
                     <tbody id="logs-table-body">
                         <tr>
-                            <td colspan="4" style="text-align: center; color: var(--text-muted);">Fetching logs...</td>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted);">正在讀取歷史紀錄...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -655,7 +681,7 @@
     </main>
 
     <footer>
-        <p>AIoT Environment Platform &copy; 2026</p>
+        <p>AIoT 智慧溫濕度監控平台 &copy; 2026</p>
     </footer>
 
     <script>
@@ -725,30 +751,51 @@
         let updateInterval = null;
         let simulationInterval = null;
 
+        const LABEL_MAP = {
+            'Comfortable': '舒適',
+            'Comfortable (Fallback)': '舒適 (備用)',
+            'Moderate': '適中',
+            'Moderate (Fallback)': '適中 (備用)',
+            'Cold Alert': '低溫警報',
+            'Cold Alert (Fallback)': '低溫警報 (備用)',
+            'Dry Air Alert': '乾燥警報',
+            'Dry Air Alert (Fallback)': '乾燥警報 (備用)',
+            'Extreme Heat Warning': '酷暑警告',
+            'Extreme Heat Warning (Fallback)': '酷暑警告 (備用)',
+            'Heat Stroke Risk': '中暑風險',
+            'Heat Stroke Risk (Fallback)': '中暑風險 (備用)',
+            'Unknown': '未知'
+        };
+
+        function translateLabel(label) {
+            if (!label) return '無數據';
+            return LABEL_MAP[label] || label;
+        }
+
         // Initialize Highcharts Chart
         function initChart() {
             chart = Highcharts.chart('sensor-chart', {
                 title: {
-                    text: 'Real-time Temperature & Humidity Timeline'
+                    text: '即時溫濕度變化曲線圖'
                 },
                 xAxis: {
                     type: 'category',
-                    title: { text: 'Time Logged' }
+                    title: { text: '記錄時間' }
                 },
                 yAxis: [{
-                    title: { text: 'Temperature (°C)' },
+                    title: { text: '溫度 (°C)' },
                     labels: { format: '{value}°C' }
                 }, {
-                    title: { text: 'Humidity (%)' },
+                    title: { text: '濕度 (%)' },
                     labels: { format: '{value}%' },
                     opposite: true
                 }],
                 series: [{
-                    name: 'Temperature',
+                    name: '溫度',
                     data: [],
                     tooltip: { valueSuffix: ' °C' }
                 }, {
-                    name: 'Humidity',
+                    name: '濕度',
                     data: [],
                     yAxis: 1,
                     tooltip: { valueSuffix: ' %' }
@@ -816,7 +863,7 @@
                         const healthValEl = document.getElementById('current-health');
                         if (healthValEl) {
                             const healthStatus = latest.health_status || 'Unknown';
-                            healthValEl.innerText = healthStatus;
+                            healthValEl.innerText = translateLabel(healthStatus);
                             
                             // Dynamic color classes based on KNN result
                             const parentCard = healthValEl.closest('.widget-card');
@@ -830,6 +877,25 @@
                                     parentCard.classList.add('health-warning');
                                 } else {
                                     parentCard.classList.add('health-moderate');
+                                }
+                            }
+                        }
+
+                        // Update rule status card
+                        const ruleValEl = document.getElementById('current-rule-status');
+                        if (ruleValEl) {
+                            const ruleStatus = latest.health_rule_status;
+                            const parentCard = ruleValEl.closest('.widget-card');
+                            if (parentCard) {
+                                parentCard.className = 'widget-card'; // Reset to baseline
+                                if (ruleStatus === null || ruleStatus === undefined) {
+                                    ruleValEl.innerText = '已停用';
+                                } else if (ruleStatus === 1) {
+                                    ruleValEl.innerText = '1 (健康)';
+                                    parentCard.classList.add('health-comfortable');
+                                } else {
+                                    ruleValEl.innerText = '0 (不健康)';
+                                    parentCard.classList.add('health-danger');
                                 }
                             }
                         }
@@ -855,7 +921,7 @@
                     tbody.innerHTML = '';
                     
                     if (!data || data.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No records found. Inject sensor logs in the Controller panel.</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">無歷史紀錄。請在控制器面板手動輸入或自動模擬數據。</td></tr>`;
                         return;
                     }
 
@@ -869,18 +935,30 @@
                         else if (hStatus.includes('Warning') || hStatus.includes('Risk')) badgeClass = 'text-secondary';
                         else if (hStatus.includes('Alert')) badgeClass = 'text-warning';
                         
+                        const ruleStatus = item.health_rule_status;
+                        let ruleBadgeClass = 'text-muted';
+                        let ruleStatusText = '已停用';
+                        if (ruleStatus === 1) {
+                            ruleBadgeClass = 'text-accent-green';
+                            ruleStatusText = '1 (健康)';
+                        } else if (ruleStatus === 0) {
+                            ruleBadgeClass = 'text-secondary';
+                            ruleStatusText = '0 (不健康)';
+                        }
+
                         tr.innerHTML = `
                             <td>${item.id}</td>
                             <td>${item.time}</td>
                             <td class="text-primary">${item.temperature.toFixed(1)} °C</td>
                             <td class="text-secondary">${item.humidity.toFixed(1)} %</td>
-                            <td class="${badgeClass}">${hStatus}</td>
+                            <td class="${badgeClass}">${translateLabel(hStatus)}</td>
+                            <td class="${ruleBadgeClass}">${ruleStatusText}</td>
                         `;
                         tbody.appendChild(tr);
                     });
                 })
                 .catch(err => {
-                    document.getElementById('logs-table-body').innerHTML = `<tr><td colspan="5" style="text-align: center; color: #ef4444;">Error retrieving logs.</td></tr>`;
+                    document.getElementById('logs-table-body').innerHTML = `<tr><td colspan="6" style="text-align: center; color: #ef4444;">讀取日誌失敗。</td></tr>`;
                 });
         }
 
@@ -899,18 +977,18 @@
                 .then(res => res.json())
                 .then(resData => {
                     if (resData.status === 'success') {
-                        // Flashed feedback on button or logs
-                        alert('Data logged successfully: Temp ' + temp + '°C, Hum ' + hum + '%');
+                        alert('數據記錄成功：溫度 ' + temp + '°C，濕度 ' + hum + '%');
                         fetchData();
                     } else {
-                        alert('Server error: ' + resData.message);
+                        alert('伺服器錯誤：' + resData.message);
                     }
                 })
                 .catch(err => {
-                    alert('Network error: ' + err.message);
+                    alert('網路連線錯誤：' + err.message);
                 });
         }
 
+        // Inject single randomized record
         // Inject single randomized record
         function generateRandomSample() {
             const randomTemp = (Math.random() * (35 - 15) + 15).toFixed(1);
@@ -925,12 +1003,10 @@
 
             if (isActive) {
                 indicator.className = 'status-dot simulating';
-                statusText.innerText = 'Simulating Data Logs';
+                statusText.innerText = '自動模擬記錄中';
                 
-                // Inject right away
                 generateRandomSample();
                 
-                // Set interval to send data every 5 seconds
                 simulationInterval = setInterval(() => {
                     const randomTemp = (Math.random() * (35 - 15) + 15).toFixed(1);
                     const randomHum = (Math.random() * (85 - 40) + 40).toFixed(1);
@@ -939,7 +1015,7 @@
                         .then(res => res.json())
                         .then(data => {
                             if (data.status === 'success') {
-                                console.log('Simulated record injected: Temp ' + randomTemp + ' Hum ' + randomHum);
+                                console.log('模擬數據已插入：溫度 ' + randomTemp + ' 濕度 ' + randomHum);
                                 fetchData();
                             }
                         })
@@ -947,16 +1023,58 @@
                 }, 5000);
             } else {
                 indicator.className = 'status-dot';
-                statusText.innerText = 'System Live';
+                statusText.innerText = '系統運作中';
                 if (simulationInterval) {
                     clearInterval(simulationInterval);
                 }
             }
         }
 
+        // Fetch current settings
+        // Fetch current settings
+        function fetchSettings() {
+            fetch('/api/settings')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('rule-toggle').checked = (data.rule_toggle === 1);
+                    }
+                })
+                .catch(err => console.error('讀取設定失敗:', err));
+        }
+
+        // Toggle Health Status Rule
+        function toggleRule(isActive) {
+            const val = isActive ? 1 : 0;
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ rule_toggle: val })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    console.log('規則開關已更新為:', val);
+                    fetchData();
+                    const activeNavBtn = document.querySelector('.nav-btn.active');
+                    if (activeNavBtn && activeNavBtn.innerText.includes('日誌')) {
+                        fetchLogsTable();
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('更新設定失敗:', err);
+                alert('更新健康狀態規則開關失敗: ' + err.message);
+                document.getElementById('rule-toggle').checked = !isActive;
+            });
+        }
+
         // Setup onload loops
         window.onload = function() {
             initChart();
+            fetchSettings();
             fetchData();
             
             // Auto fetch new records for chart update every 5 seconds
