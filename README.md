@@ -1,5 +1,6 @@
 # 🚀 AIoT Temperature & Humidity Monitor
 
+LIVE DEMO : https://aiot-new-five.vercel.app/
 > 基於 Python Flask 輕量級後端與 K-Nearest Neighbors (KNN) 機器學習模型，具備即時溫濕度折線圖、手動與自動模擬感測器控制器，以及健康警告指標的 AIoT 智慧監控平台。
 
 [![GitHub 授權條款](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![歡迎提交 PR](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com)
