@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIoT Dashboard & Controller</title>
+    
+    <!-- Modern Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Highcharts library -->
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --container-bg: rgba(30, 41, 59, 0.7);
+            --card-bg: rgba(51, 65, 85, 0.4);
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+            --primary-color: #38bdf8;
+            --secondary-color: #f43f5e;
+            --accent-green: #34d399;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --font-family: 'Outfit', sans-serif;
+            --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            background-image: radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(244, 63, 94, 0.08) 0%, transparent 40%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-logo h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-logo span {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--primary-color);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-color);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-btn.active {
+            color: var(--primary-color);
+            background: rgba(56, 189, 248, 0.12);
+            font-weight: 600;
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.2);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* App view states */
+        .app-view {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .app-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard widgets layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .widget-card {
+            background: var(--container-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-glow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .widget-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .card-icon {
+            font-size: 1.25rem;
+        }
+
+        .metric-value {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.25rem;
+        }
+
+        .metric-unit {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .metric-trend {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Highcharts container card */
+        .chart-card {
+            background: var(--container-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-glow);
+            margin-bottom: 2rem;
+            height: 450px;
+        }
+
+        /* Forms and Controls */
+        .controller-panel {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .input-slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-color);
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--primary-color), #0284c7);
+            color: #fff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-family: var(--font-family);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+            margin-top: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+        }
+
+        /* Auto Simulator Toggle Card */
+        .simulator-toggle-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Toggle switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.15);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-green);
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px var(--accent-green);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Log Table styling */
+        .table-wrapper {
+            background: var(--container-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-glow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.4);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .text-primary { color: var(--primary-color); font-weight: 600; }
+        .text-secondary { color: var(--secondary-color); font-weight: 600; }
+        .text-accent-green { color: var(--accent-green); font-weight: 600; }
+        .text-warning { color: #f59e0b; font-weight: 600; }
+
+        .widget-card.health-comfortable {
+            border-color: rgba(52, 211, 153, 0.4);
+            background: rgba(52, 211, 153, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(52, 211, 153, 0.1);
+        }
+        .widget-card.health-comfortable .metric-value {
+            color: var(--accent-green);
+        }
+        
+        .widget-card.health-danger {
+            border-color: rgba(244, 63, 94, 0.4);
+            background: rgba(244, 63, 94, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(244, 63, 94, 0.1);
+        }
+        .widget-card.health-danger .metric-value {
+            color: var(--secondary-color);
+        }
+        
+        .widget-card.health-warning {
+            border-color: rgba(245, 158, 11, 0.4);
+            background: rgba(245, 158, 11, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(245, 158, 11, 0.1);
+        }
+        .widget-card.health-warning .metric-value {
+            color: #f59e0b;
+        }
+
+        .widget-card.health-moderate {
+            border-color: rgba(56, 189, 248, 0.4);
+            background: rgba(56, 189, 248, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(56, 189, 248, 0.1);
+        }
+        .widget-card.health-moderate .metric-value {
+            color: var(--primary-color);
+        }
+
+        /* Dashboard Multi-Column Layout */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .dashboard-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .dashboard-main {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            min-width: 0;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        .status-dot.simulating {
+            background-color: #f59e0b;
+            box-shadow: 0 0 8px #f59e0b;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-logo">
+            <h1>AIoT Temperature & Humidity Monitor</h1>
+            <span>Phase 3 (AI/ML)</span>
+        </div>
+        <div class="system-status">
+            <span class="status-dot" id="status-indicator"></span>
+            <span id="status-text">System Live</span>
+        </div>
+        <nav>
+            <button class="nav-btn active" onclick="switchView('dashboard')">📈 Dashboard</button>
+            <button class="nav-btn" onclick="switchView('logs')">📋 Data Logs</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="app-view active">
+            <div class="dashboard-layout">
+                <!-- Left Sidebar: Controller -->
+                <div class="dashboard-sidebar">
+                    <div class="widget-card controller-panel" style="margin-bottom: 0;">
+                        <h2 style="font-weight: 700; margin-bottom: 1.5rem; font-size: 1.3rem;">Sensor Controller</h2>
+                        
+                        <div class="simulator-toggle-card" style="margin-bottom: 1.5rem; padding: 0.85rem;">
+                            <div>
+                                <h4 style="font-weight: 600; font-size: 0.9rem;">Auto Simulator</h4>
+                                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Logs data every 5 seconds.</p>
+                            </div>
+                            <label class="switch" style="transform: scale(0.9);">
+                                <input type="checkbox" id="simulator-toggle" onchange="toggleSimulator(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <form id="manual-data-form" onsubmit="submitManualData(event)">
+                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                <label for="input-temp" style="font-size: 0.85rem; margin-bottom: 0.5rem; display: block;">Set Temperature (°C)</label>
+                                <div class="input-slider-wrapper">
+                                    <input type="range" id="input-temp" min="-10" max="50" step="0.1" value="25.0" oninput="updateSliderLabel('temp', this.value)" style="flex: 1;">
+                                    <span class="slider-value" id="label-temp" style="font-size: 0.95rem; min-width: 65px;">25.0 °C</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label for="input-hum" style="font-size: 0.85rem; margin-bottom: 0.5rem; display: block;">Set Humidity (%)</label>
+                                <div class="input-slider-wrapper">
+                                    <input type="range" id="input-hum" min="0" max="100" step="0.5" value="60.0" oninput="updateSliderLabel('hum', this.value)" style="flex: 1;">
+                                    <span class="slider-value" id="label-hum" style="font-size: 0.95rem; min-width: 65px;">60.0 %</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn" style="padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-bottom: 0.75rem;">Log Sensor Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="generateRandomSample()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-top: 0; display: block; width: 100%;">Inject Random Sample</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right Content: Metrics & Chart -->
+                <div class="dashboard-main">
+                    <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; width: 100%;">
+                        <!-- Temperature Widget -->
+                        <div class="widget-card" style="padding: 1.25rem;">
+                            <div class="card-header">
+                                <span class="card-title" style="font-size: 0.85rem;">Temperature</span>
+                                <span class="card-icon">🌡️</span>
+                            </div>
+                            <div class="metric-value" style="font-size: 2.2rem; margin: 0.5rem 0;">
+                                <span id="current-temp">--.-</span>
+                                <span class="metric-unit" style="font-size: 1.1rem;">°C</span>
+                            </div>
+                            <div class="metric-trend" style="font-size: 0.75rem;">
+                                <span>Latest environmental reading</span>
+                            </div>
+                        </div>
+
+                        <!-- Humidity Widget -->
+                        <div class="widget-card" style="padding: 1.25rem;">
+                            <div class="card-header">
+                                <span class="card-title" style="font-size: 0.85rem;">Humidity</span>
+                                <span class="card-icon">💧</span>
+                            </div>
+                            <div class="metric-value" style="font-size: 2.2rem; margin: 0.5rem 0;">
+                                <span id="current-hum">--.-</span>
+                                <span class="metric-unit" style="font-size: 1.1rem;">%</span>
+                            </div>
+                            <div class="metric-trend" style="font-size: 0.75rem;">
+                                <span>Relative moisture percentage</span>
+                            </div>
+                        </div>
+
+                        <!-- Health Forecast Widget -->
+                        <div class="widget-card" style="padding: 1.25rem;">
+                            <div class="card-header">
+                                <span class="card-title" style="font-size: 0.85rem;">AI Health Forecast</span>
+                                <span class="card-icon">🤖</span>
+                            </div>
+                            <div class="metric-value" style="font-size: 1.5rem; height: 3.3rem; margin: 0.5rem 0; display: flex; align-items: center;">
+                                <span id="current-health">Fetching...</span>
+                            </div>
+                            <div class="metric-trend" style="font-size: 0.75rem;">
+                                <span>Predicted via KNN Classifier</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Highcharts visualization -->
+                    <div class="chart-card" id="sensor-chart" style="margin: 0; padding: 1.5rem;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: LOGS -->
+        <section id="view-logs" class="app-view">
+            <h2 style="font-weight: 700; margin-bottom: 1.5rem;">Environmental Data Logs</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Time</th>
+                            <th>Temperature (°C)</th>
+                            <th>Humidity (%)</th>
+                            <th>Health Forecast</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logs-table-body">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-muted);">Fetching logs...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>AIoT Environment Platform &copy; 2026</p>
+    </footer>
+
+    <script>
+        // Highcharts dark mode theme styling
+        Highcharts.theme = {
+            colors: ['#38bdf8', '#f43f5e', '#34d399', '#f59e0b'],
+            chart: {
+                backgroundColor: 'transparent',
+                style: {
+                    fontFamily: 'Outfit, sans-serif'
+                }
+            },
+            title: {
+                style: {
+                    color: '#f1f5f9',
+                    fontWeight: 'bold',
+                    fontSize: '16px'
+                }
+            },
+            xAxis: {
+                gridLineColor: 'rgba(255,255,255,0.05)',
+                labels: {
+                    style: {
+                        color: '#94a3b8'
+                    }
+                },
+                lineColor: 'rgba(255,255,255,0.1)',
+                tickColor: 'rgba(255,255,255,0.1)'
+            },
+            yAxis: {
+                gridLineColor: 'rgba(255,255,255,0.05)',
+                labels: {
+                    style: {
+                        color: '#94a3b8'
+                    }
+                },
+                lineColor: 'rgba(255,255,255,0.1)',
+                title: {
+                    style: {
+                        color: '#94a3b8'
+                    }
+                }
+            },
+            legend: {
+                itemStyle: {
+                    color: '#f1f5f9'
+                },
+                itemHoverStyle: {
+                    color: '#38bdf8'
+                }
+            },
+            tooltip: {
+                shared: true,
+                crosshair: true,
+                backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                style: {
+                    color: '#f1f5f9'
+                },
+                borderWidth: 1,
+                borderColor: 'rgba(255, 255, 255, 0.1)'
+            }
+        };
+        Highcharts.setOptions(Highcharts.theme);
+
+        // Core variables
+        let chart = null;
+        let updateInterval = null;
+        let simulationInterval = null;
+
+        // Initialize Highcharts Chart
+        function initChart() {
+            chart = Highcharts.chart('sensor-chart', {
+                title: {
+                    text: 'Real-time Temperature & Humidity Timeline'
+                },
+                xAxis: {
+                    type: 'category',
+                    title: { text: 'Time Logged' }
+                },
+                yAxis: [{
+                    title: { text: 'Temperature (°C)' },
+                    labels: { format: '{value}°C' }
+                }, {
+                    title: { text: 'Humidity (%)' },
+                    labels: { format: '{value}%' },
+                    opposite: true
+                }],
+                series: [{
+                    name: 'Temperature',
+                    data: [],
+                    tooltip: { valueSuffix: ' °C' }
+                }, {
+                    name: 'Humidity',
+                    data: [],
+                    yAxis: 1,
+                    tooltip: { valueSuffix: ' %' }
+                }],
+                credits: { enabled: false }
+            });
+        }
+
+        // View Controller (Router)
+        function switchView(viewName) {
+            // Update nav active classes
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Hide/Show Views
+            document.querySelectorAll('.app-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(`view-${viewName}`).classList.add('active');
+
+            // View specific loading
+            if (viewName === 'dashboard') {
+                if (chart) chart.reflow();
+                fetchData();
+            } else if (viewName === 'logs') {
+                fetchLogsTable();
+            }
+        }
+
+        // Helper to update sliders label
+        function updateSliderLabel(type, val) {
+            const unit = type === 'temp' ? '°C' : '%';
+            document.getElementById(`label-${type}`).innerText = `${parseFloat(val).toFixed(1)} ${unit}`;
+        }
+
+        // Fetch API - getData.php
+        function fetchData() {
+            // Supports both relative path or full path during local runs
+            fetch('/api/get_data')
+                .then(res => {
+                    if (!res.ok) throw new Error('Network error');
+                    return res.json();
+                })
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const tempSeries = [];
+                        const humSeries = [];
+                        const times = [];
+
+                        data.forEach(item => {
+                            // Extract just hours and minutes for clean chart labels
+                            const tLabel = item.time.split(' ')[1] || item.time;
+                            tempSeries.push([tLabel, item.temperature]);
+                            humSeries.push([tLabel, item.humidity]);
+                        });
+
+                        // Update current display cards
+                        const latest = data[data.length - 1];
+                        document.getElementById('current-temp').innerText = latest.temperature.toFixed(1);
+                        document.getElementById('current-hum').innerText = latest.humidity.toFixed(1);
+                        
+                        // Update health status card
+                        const healthValEl = document.getElementById('current-health');
+                        if (healthValEl) {
+                            const healthStatus = latest.health_status || 'Unknown';
+                            healthValEl.innerText = healthStatus;
+                            
+                            // Dynamic color classes based on KNN result
+                            const parentCard = healthValEl.closest('.widget-card');
+                            if (parentCard) {
+                                parentCard.className = 'widget-card'; // Reset to baseline
+                                if (healthStatus === 'Comfortable') {
+                                    parentCard.classList.add('health-comfortable');
+                                } else if (healthStatus.includes('Warning') || healthStatus.includes('Risk')) {
+                                    parentCard.classList.add('health-danger');
+                                } else if (healthStatus.includes('Alert')) {
+                                    parentCard.classList.add('health-warning');
+                                } else {
+                                    parentCard.classList.add('health-moderate');
+                                }
+                            }
+                        }
+
+                        // Set chart data
+                        if (chart) {
+                            chart.series[0].setData(tempSeries);
+                            chart.series[1].setData(humSeries);
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error('Error fetching data:', err);
+                });
+        }
+
+        // Fetch logs for logs table view
+        function fetchLogsTable() {
+            fetch('/api/get_data')
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById('logs-table-body');
+                    tbody.innerHTML = '';
+                    
+                    if (!data || data.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No records found. Inject sensor logs in the Controller panel.</td></tr>`;
+                        return;
+                    }
+
+                    // Show latest first in logs view
+                    const reversed = [...data].reverse();
+                    reversed.forEach(item => {
+                        const tr = document.createElement('tr');
+                        const hStatus = item.health_status || 'N/A';
+                        let badgeClass = 'text-primary';
+                        if (hStatus === 'Comfortable') badgeClass = 'text-accent-green';
+                        else if (hStatus.includes('Warning') || hStatus.includes('Risk')) badgeClass = 'text-secondary';
+                        else if (hStatus.includes('Alert')) badgeClass = 'text-warning';
+                        
+                        tr.innerHTML = `
+                            <td>${item.id}</td>
+                            <td>${item.time}</td>
+                            <td class="text-primary">${item.temperature.toFixed(1)} °C</td>
+                            <td class="text-secondary">${item.humidity.toFixed(1)} %</td>
+                            <td class="${badgeClass}">${hStatus}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => {
+                    document.getElementById('logs-table-body').innerHTML = `<tr><td colspan="5" style="text-align: center; color: #ef4444;">Error retrieving logs.</td></tr>`;
+                });
+        }
+
+        // Submit manual record to addData.php
+        function submitManualData(e) {
+            e.preventDefault();
+            const temp = document.getElementById('input-temp').value;
+            const hum = document.getElementById('input-hum').value;
+
+            sendData(temp, hum);
+        }
+
+        // Send parameters to addData.php
+        function sendData(temp, hum) {
+            fetch(`/api/add_data?temperature=${temp}&humidity=${hum}`)
+                .then(res => res.json())
+                .then(resData => {
+                    if (resData.status === 'success') {
+                        // Flashed feedback on button or logs
+                        alert('Data logged successfully: Temp ' + temp + '°C, Hum ' + hum + '%');
+                        fetchData();
+                    } else {
+                        alert('Server error: ' + resData.message);
+                    }
+                })
+                .catch(err => {
+                    alert('Network error: ' + err.message);
+                });
+        }
+
+        // Inject single randomized record
+        function generateRandomSample() {
+            const randomTemp = (Math.random() * (35 - 15) + 15).toFixed(1);
+            const randomHum = (Math.random() * (85 - 40) + 40).toFixed(1);
+            sendData(randomTemp, randomHum);
+        }
+
+        // Auto sensor simulator toggle
+        function toggleSimulator(isActive) {
+            const indicator = document.getElementById('status-indicator');
+            const statusText = document.getElementById('status-text');
+
+            if (isActive) {
+                indicator.className = 'status-dot simulating';
+                statusText.innerText = 'Simulating Data Logs';
+                
+                // Inject right away
+                generateRandomSample();
+                
+                // Set interval to send data every 5 seconds
+                simulationInterval = setInterval(() => {
+                    const randomTemp = (Math.random() * (35 - 15) + 15).toFixed(1);
+                    const randomHum = (Math.random() * (85 - 40) + 40).toFixed(1);
+                    
+                    fetch(`/api/add_data?temperature=${randomTemp}&humidity=${randomHum}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.status === 'success') {
+                                console.log('Simulated record injected: Temp ' + randomTemp + ' Hum ' + randomHum);
+                                fetchData();
+                            }
+                        })
+                        .catch(err => console.error(err));
+                }, 5000);
+            } else {
+                indicator.className = 'status-dot';
+                statusText.innerText = 'System Live';
+                if (simulationInterval) {
+                    clearInterval(simulationInterval);
+                }
+            }
+        }
+
+        // Setup onload loops
+        window.onload = function() {
+            initChart();
+            fetchData();
+            
+            // Auto fetch new records for chart update every 5 seconds
+            updateInterval = setInterval(fetchData, 5000);
+        };
+    </script>
+</body>
+</html>

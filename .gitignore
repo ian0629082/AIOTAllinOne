@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+aiotdb.db
+.gemini/
+*.log
+.vs/
+.vscode/
